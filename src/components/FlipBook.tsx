@@ -99,7 +99,7 @@ export function FlipBook({ book, pages, ref, onChange, onReady, onError }: FlipB
     const frame = (state = pf.getState()) => {
       const index = pf.getCurrentPageIndex();
       const orientation = pf.getOrientation();
-      const centered = !reduce && orientation === 'landscape' && index === 0 && state !== 'flipping';
+      const centered = !reduce && orientation === 'landscape' && index === 0;
       host.classList.toggle('is-resting', state === 'read' || state === 'fold_corner');
       host.classList.toggle('is-cover', orientation === 'landscape' && index === 0);
       host.classList.toggle('is-spread', orientation === 'landscape' && index > 0);

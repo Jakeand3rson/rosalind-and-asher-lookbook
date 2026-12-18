@@ -531,6 +531,9 @@ h1 {
   display: block !important;
   touch-action: none !important;
   user-select: none;
+  overflow: visible !important;
+  transform: none !important;
+  transform-style: preserve-3d;
 }
 
 .flip-host.is-booting {
@@ -539,12 +542,12 @@ h1 {
 }
 
 .flip-host {
-  transform: translateX(0);
+  transform-style: preserve-3d;
   transition: transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .flip-host.is-centered {
-  transform: translateX(var(--cover-shift, 0px));
+  transform: translate3d(var(--cover-shift, 0px), 0, 0) !important;
 }
 
 .flip-host.is-single {
@@ -563,16 +566,32 @@ h1 {
   width: 100% !important;
   height: 100% !important;
   padding: 0 !important;
+  overflow: visible;
+  transform-style: preserve-3d;
 }
 
 .flip-host .stf__block {
   width: 100%;
   height: 100%;
+  transform-style: preserve-3d;
+  /* A short perspective distance blows the turning page up until it
+     covers the header and the page label. Keep the hinge, calm the flare. */
+  perspective: 8000px !important;
 }
 
 .flip-host .sheet {
   background: var(--paper);
-  overflow: hidden;
+  overflow: visible;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform-style: preserve-3d;
+}
+
+/* The hard-cover shadow is painted as a full-page rectangle, which reads
+   as a third page during the cover turn. Soft-page shadows stay. */
+.flip-host .stf__hardShadow,
+.flip-host .stf__hardInnerShadow {
+  display: none !important;
 }
 
 .flip-host .sheet img {
