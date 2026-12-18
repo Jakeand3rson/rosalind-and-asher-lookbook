@@ -57,7 +57,7 @@ export function Lightbox({ pages, index, orientation, total, onClose }: Lightbox
                   className={pageIndex === focus ? 'btn btn-ink' : 'btn'}
                   onClick={() => setFocus(pageIndex)}
                 >
-                  {page.index === 0 ? 'Cover' : `Page ${page.index + 1}`}
+                  {page.index === 0 ? 'Cover' : `Page ${page.index}`}
                 </button>
               ))
             : null}

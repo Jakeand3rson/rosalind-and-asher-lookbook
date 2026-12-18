@@ -28,7 +28,7 @@ export function Reader({ book }: ReaderProps) {
   const [failed, setFailed] = useState(false);
   const [page, setPage] = useState<PageState>(() => ({
     index: 0,
-    orientation: window.matchMedia('(max-width: 960px)').matches ? 'portrait' : 'landscape',
+    orientation: window.matchMedia('(max-width: 800px)').matches ? 'portrait' : 'landscape',
   }));
   const [scrubber, setScrubber] = useState(false);
   const [lightbox, setLightbox] = useState(false);
@@ -43,6 +43,16 @@ export function Reader({ book }: ReaderProps) {
     setMenu(false);
     setPage((current) => ({ index: 0, orientation: current.orientation }));
   }
+
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 800px)');
+    const apply = () => {
+      const orientation = media.matches ? 'portrait' : 'landscape';
+      setPage((current) => (current.orientation === orientation ? current : { ...current, orientation }));
+    };
+    media.addEventListener('change', apply);
+    return () => media.removeEventListener('change', apply);
+  }, []);
 
   useEffect(() => {
     const onChange = () => setFullscreen(document.fullscreenElement === readerRef.current);
@@ -83,7 +93,7 @@ export function Reader({ book }: ReaderProps) {
         const destination =
           event.key === 'ArrowRight'
             ? nextSpreadIndex(page.index, page.orientation, book.page_count)
-            : prevSpreadIndex(page.index, page.orientation);
+            : prevSpreadIndex(page.index, page.orientation, book.page_count);
         flipRef.current?.turnTo(destination);
         return;
       }
@@ -160,13 +170,19 @@ export function Reader({ book }: ReaderProps) {
           <button
             type="button"
             className="btn icon-btn"
+            aria-label="Zoom"
             onClick={() => setLightbox(true)}
             disabled={!ready || failed}
           >
             <ZoomIcon />
             <span>Zoom</span>
           </button>
-          <button type="button" className="btn icon-btn" onClick={() => void toggleFullscreen()}>
+          <button
+            type="button"
+            className="btn icon-btn"
+            aria-label={fullscreen ? 'Exit full screen' : 'Full screen'}
+            onClick={() => void toggleFullscreen()}
+          >
             <ScreenIcon />
             <span>{fullscreen ? 'Exit full screen' : 'Full screen'}</span>
           </button>
@@ -180,10 +196,12 @@ export function Reader({ book }: ReaderProps) {
           </p>
         ) : (
           <FlipBook
-            key={book.id}
+            key={`${book.id}-${page.orientation}`}
             ref={flipRef}
             book={book}
             pages={pages}
+            orientation={page.orientation}
+            initialContent={page.index}
             onChange={setPage}
             onReady={() => setReady(true)}
             onError={() => setFailed(true)}
@@ -204,11 +222,11 @@ export function Reader({ book }: ReaderProps) {
                 data-thumb={index}
                 aria-current={current ? 'true' : undefined}
                 aria-selected={current}
-                aria-label={index === 0 ? 'Cover' : `Page ${index + 1}`}
+                aria-label={index === 0 ? 'Cover' : `Page ${index}`}
                 onClick={() => flipRef.current?.turnTo(index)}
               >
                 <img src={src} alt="" draggable={false} />
-                <span>{index === 0 ? 'C' : index + 1}</span>
+                <span>{index === 0 ? 'C' : index}</span>
               </button>
             );
           })}
@@ -243,7 +261,7 @@ export function Reader({ book }: ReaderProps) {
           </button>
           <p className="hint">
             <span className="hint-mouse">Drag a corner, tap the page, or press the arrow keys.</span>
-            <span className="hint-touch">Swipe or tap to turn the page.</span>
+            <span className="hint-touch">Swipe either way, or tap the page.</span>
           </p>
         </div>
       </footer>

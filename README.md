@@ -10,3 +10,5 @@ npm run dev
 Open a book from the shelf, or go straight to one with `#/book-1` through `#/book-5`.
 
 The page images live in `public/books/`.
+
+Page turns use `@gullabs/react-flipbook`. The picture engine inside it, `@gullabs/flipbook-core`, is MPL-2.0. Source: https://github.com/gul-labs/flipbook

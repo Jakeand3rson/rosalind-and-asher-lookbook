@@ -15,5 +15,5 @@ export function asset(relativePath: string): string {
 
 export function pageAlt(book: Book, index: number): string {
   if (index === 0) return `Cover of ${book.title}`;
-  return `Page ${index + 1} of ${book.title}`;
+  return `Page ${index} of ${book.title}`;
 }
